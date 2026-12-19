@@ -12,7 +12,13 @@
   header h1 .dot{color:#4a7dd6}
   header p{margin:6px 0 0;color:#6b6f76;font-size:13px}
   main{display:grid;grid-template-columns:minmax(310px,430px) 1fr;gap:22px;padding:22px 28px 36px;align-items:start}
-  @media(max-width:840px){main{grid-template-columns:1fr}}
+  @media(max-width:840px){
+    main{display:flex;flex-direction:column;padding:16px 16px 32px}
+    .panel{width:100%}
+    .previewWrap{order:-1;position:sticky;top:10px;z-index:5;width:100%}
+    .previewLabel{display:none}
+    iframe{height:min(42vh,360px)}
+  }
   .panel{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border:1px solid rgba(230,226,216,.8);border-radius:18px;padding:20px;box-shadow:0 12px 40px rgba(50,45,35,.05)}
   label{display:block;font-size:13px;color:#555a61;margin:16px 0 6px}
   label:first-child{margin-top:0}
@@ -41,7 +47,7 @@
 <body>
 <header>
   <h1>kongxing<span class="dot">.cv</span> 个人主页生成器</h1>
-  <p>填几项、挑个配色，右边实时预览；满意了下载 HTML，部署到你的域名就是一页主页。</p>
+  <p>填几项、挑个配色，实时预览；满意了下载 HTML，部署到你的域名就是一页主页。</p>
 </header>
 <main>
   <section class="panel" aria-label="表单">
@@ -55,6 +61,7 @@
     <input id="name" value="空星" maxlength="40">
     <label for="intro">一句话介绍</label>
     <input id="intro" value="昆明，酒店管理本科在读，正在往 AI 应用方向走。" maxlength="90">
+    <p class="hint">介绍里写到名字的话，改名字时会自动同步。</p>
     <label for="doing">在做的事</label>
     <textarea id="doing" maxlength="240">边做边走：用 AI 做能用的小工具，先把这一页主页生成器做出来。</textarea>
     <label>模板</label>
@@ -196,6 +203,18 @@ function renderPage(d){
 }
 var preview = document.getElementById("preview");
 function update(){ preview.srcdoc = renderPage(collect()); }
+// 简介/在做的事里写到的旧名字，随名字一起改（反馈指出改名后简介没同步）
+var nameEl = document.getElementById("name"), lastName = nameEl.value.trim();
+nameEl.addEventListener("input", function(){
+  var next = nameEl.value.trim();
+  if(lastName && next && next !== lastName){
+    ["intro", "doing"].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el.value.indexOf(lastName) !== -1) el.value = el.value.split(lastName).join(next);
+    });
+  }
+  if(next) lastName = next;
+});
 document.querySelectorAll("input, textarea").forEach(function(el){
   el.addEventListener("input", update);
 });
