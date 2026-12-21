@@ -12,20 +12,25 @@
   header h1 .dot{color:#4a7dd6}
   header p{margin:6px 0 0;color:#6b6f76;font-size:13px}
   main{display:grid;grid-template-columns:minmax(310px,430px) 1fr;gap:22px;padding:22px 28px 36px;align-items:start}
-  @media(max-width:840px){
-    main{display:flex;flex-direction:column;padding:16px 16px 32px}
-    .panel{width:100%}
-    .previewWrap{order:-1;position:sticky;top:10px;z-index:5;width:100%}
-    .previewLabel{display:none}
-    iframe{height:min(42vh,360px)}
-  }
   .panel{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border:1px solid rgba(230,226,216,.8);border-radius:18px;padding:20px;box-shadow:0 12px 40px rgba(50,45,35,.05)}
   label{display:block;font-size:13px;color:#555a61;margin:16px 0 6px}
   label:first-child{margin-top:0}
   input,textarea{width:100%;padding:10px 12px;border:1px solid #e2ded4;border-radius:10px;font:inherit;font-size:14px;background:#faf9f6;outline:none;transition:all .2s cubic-bezier(.16,1,.3,1)}
   input:focus,textarea:focus{background:#fff;border-color:#3b6fc2;box-shadow:0 0 0 4px rgba(59,111,194,.1)}
   textarea{resize:vertical;min-height:64px}
-  .linkrow{display:grid;grid-template-columns:110px 1fr;gap:8px;margin-bottom:8px}
+  .linkrow{display:grid;grid-template-columns:100px 1fr 34px;gap:8px;margin-bottom:8px}
+  .rowBtn{border:1px solid #e2ded4;border-radius:10px;background:#fff;color:#9a9ea6;font:inherit;font-size:15px;cursor:pointer;padding:0}
+  .rowBtn:hover{color:#c0392b;border-color:#e5b4ae}
+  .addLink{width:100%;padding:9px;border:1px dashed #c9cdd6;border-radius:10px;background:#fff;font:inherit;font-size:13px;color:#555a61;cursor:pointer}
+  .addLink:hover:not(:disabled){border-color:#4a7dd6;color:#4a7dd6}
+  .addLink:disabled{opacity:.45;cursor:default}
+  .shareRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .shareBtn{padding:11px;border:1px solid #ddd9cf;border-radius:12px;background:#fff;font:inherit;font-size:13px;color:#33373d;cursor:pointer;transition:all .2s cubic-bezier(.16,1,.3,1)}
+  .shareBtn:hover{border-color:#4a7dd6;color:#4a7dd6;transform:translateY(-1px)}
+  .resetBtn{margin-top:10px;width:100%;padding:8px;border:0;background:none;font:inherit;font-size:12px;color:#9a9ea6;cursor:pointer}
+  .resetBtn:hover{color:#555a61;text-decoration:underline}
+  .avatarRemove{display:none;padding:10px 12px;border:1px solid #e2ded4;border-radius:10px;background:#fff;font:inherit;font-size:13px;color:#9a9ea6;cursor:pointer}
+  .avatarRemove:hover{color:#c0392b;border-color:#e5b4ae}
   .hint{font-size:12px;color:#9a9ea6;margin-top:4px}
   .avatarRow{display:flex;align-items:center;gap:14px}
   .avatarPreview{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#e8ecf3;display:none;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12)}
@@ -34,6 +39,7 @@
   .swatches{display:flex;gap:10px;margin-top:2px}
   .swatch{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
   .swatch.on{border-color:#1c1c1e;transform:scale(1.08)}
+  .swatch:disabled{opacity:.35;cursor:default}
   .tpl{padding:8px 16px;border-radius:999px;border:1px solid #ddd9cf;background:#fff;font:inherit;font-size:13px;cursor:pointer;color:#555a61}
   .tpl.on{background:#1c1c1e;color:#fff;border-color:#1c1c1e}
   button.download{margin-top:20px;width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(180deg,#2c2c30,#1c1c1e);color:#fff;font:inherit;font-size:15px;cursor:pointer;box-shadow:0 4px 12px rgba(28,28,30,.15);transition:transform .1s ease,box-shadow .1s ease}
@@ -42,6 +48,13 @@
   .previewWrap{position:sticky;top:22px}
   .previewLabel{font-size:12px;color:#8a8f98;margin:0 0 8px}
   iframe{width:100%;height:600px;border:1px solid rgba(0,0,0,.08);border-radius:16px;background:#fff;box-shadow:0 16px 48px rgba(40,35,25,.08)}
+  @media(max-width:840px){
+    main{display:flex;flex-direction:column;padding:16px 16px 32px}
+    .panel{width:100%}
+    .previewWrap{order:-1;position:sticky;top:10px;z-index:5;width:100%}
+    .previewLabel{display:none}
+    iframe{height:min(42vh,360px)}
+  }
 </style>
 </head>
 <body>
@@ -55,23 +68,32 @@
     <div class="avatarRow">
       <img id="avatarPreview" class="avatarPreview" alt="头像预览">
       <button class="avatarBtn" id="avatarBtn" type="button">上传一张头像图片</button>
+      <button class="avatarRemove" id="avatarRemove" type="button">移除</button>
       <input id="avatarFile" type="file" accept="image/*" hidden>
     </div>
     <label for="name">名字</label>
-    <input id="name" value="空星" maxlength="40">
+    <input id="name" value="Alex Carter" maxlength="40">
     <label for="intro">一句话介绍</label>
-    <input id="intro" value="昆明，酒店管理本科在读，正在往 AI 应用方向走。" maxlength="90">
+    <input id="intro" value="Product designer in Portland, building calm tools for busy teams." maxlength="110">
     <p class="hint">介绍里写到名字的话，改名字时会自动同步。</p>
     <label for="doing">在做的事</label>
-    <textarea id="doing" maxlength="240">边做边走：用 AI 做能用的小工具，先把这一页主页生成器做出来。</textarea>
+    <textarea id="doing" maxlength="240">Currently prototyping a tiny homepage generator, and learning to ship small things in public, one week at a time.</textarea>
     <label>模板</label>
     <div class="swatches" id="templates"></div>
     <label>配色</label>
     <div class="swatches" id="swatches"></div>
-    <label>链接（最多 5 条，空着的不显示）</label>
+    <p class="hint" id="darkHint" style="display:none">深色模板使用固定配色，切换回卡片或极简模板可换配色。</p>
+    <label>链接（最多 8 条，空着的不显示）</label>
     <div id="links"></div>
-    <p class="hint">网址记得带 https://，不带我会自动补。</p>
+    <button class="addLink" id="addLink" type="button">+ 添加一条链接</button>
+    <p class="hint">网址记得带 https://，不带我会自动补。填写内容会自动暂存在这台设备上，刷新不丢。</p>
     <button class="download" id="download" type="button">下载我的主页 HTML</button>
+    <p class="hint" id="deployHint" style="display:none;margin-top:10px;line-height:1.7">下载好了。部署三步：1) 打开 GitHub Pages 或 Cloudflare Pages；2) 把 index.html 拖进去（或推到仓库）；3) 绑定你的域名，就是一页能分享的主页了。</p>
+    <div class="shareRow">
+      <button class="shareBtn" id="copyHtml" type="button">复制主页 HTML 代码</button>
+      <button class="shareBtn" id="copyShare" type="button">复制分享文案</button>
+    </div>
+    <button class="resetBtn" id="reset" type="button">清空暂存，恢复示例内容</button>
   </section>
   <section class="previewWrap" aria-label="预览">
     <p class="previewLabel">实时预览（生成出来的页面长这样）</p>
@@ -91,11 +113,11 @@ var TEMPLATES = ["卡片", "极简", "深色"];
 var tplBox = document.getElementById("templates");
 TEMPLATES.forEach(function(name, i){
   var b = document.createElement("button");
-  b.type = "button"; b.className = "tpl" + (i===0 ? " on" : ""); b.textContent = name;
+  b.type = "button"; b.className = "tpl" + (i===0 ? " on" : ""); b.textContent = name; b.setAttribute("aria-pressed", i===0 ? "true" : "false");
   b.addEventListener("click", function(){
     tplIdx = i;
-    tplBox.querySelectorAll(".tpl").forEach(function(s){ s.classList.remove("on"); });
-    b.classList.add("on"); update();
+    tplBox.querySelectorAll(".tpl").forEach(function(s){ s.classList.remove("on"); s.setAttribute("aria-pressed","false"); });
+    b.classList.add("on"); b.setAttribute("aria-pressed","true"); syncDarkHint(); update();
   });
   tplBox.appendChild(b);
 });
@@ -103,22 +125,51 @@ var swBox = document.getElementById("swatches");
 THEMES.forEach(function(t, i){
   var b = document.createElement("button");
   b.type = "button"; b.className = "swatch" + (i===0 ? " on" : "");
-  b.title = t.name; b.style.background = "linear-gradient(135deg," + t.accent + "," + t.bg2 + ")";
+  b.title = t.name; b.setAttribute("aria-label", "配色：" + t.name); b.setAttribute("aria-pressed", i===0 ? "true" : "false"); b.style.background = "linear-gradient(135deg," + t.accent + "," + t.bg2 + ")";
   b.addEventListener("click", function(){
     themeIdx = i;
-    swBox.querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("on"); });
-    b.classList.add("on"); update();
+    swBox.querySelectorAll(".swatch").forEach(function(s){ s.classList.remove("on"); s.setAttribute("aria-pressed","false"); });
+    b.classList.add("on"); b.setAttribute("aria-pressed","true"); update();
   });
   swBox.appendChild(b);
 });
-var DEFAULT_LINKS = [["X","https://x.com/oc7zka"],["GitHub","https://github.com/wohahahaha-Max"],["","",""],["","",""],["","",""]];
+var MAX_LINKS = 8;
+var DEFAULT_LINKS = [["Portfolio","https://example.com"],["GitHub","https://github.com"],["",""]];
 var linksBox = document.getElementById("links");
-DEFAULT_LINKS.forEach(function(pair){
+var addLinkBtn = document.getElementById("addLink");
+function syncDarkHint(){
+  var dark = tplIdx === 2;
+  document.getElementById("darkHint").style.display = dark ? "block" : "none";
+  swBox.querySelectorAll(".swatch").forEach(function(el){ el.disabled = dark; });
+}
+function syncAddBtn(){ addLinkBtn.disabled = linksBox.querySelectorAll(".linkrow").length >= MAX_LINKS; }
+function makeLinkRow(label, url){
   var row = document.createElement("div"); row.className = "linkrow";
-  var a = document.createElement("input"); a.placeholder = "名称"; a.value = pair[0]; a.maxLength = 24; a.dataset.role = "label";
-  var b = document.createElement("input"); b.placeholder = "https://…"; b.value = pair[1]; b.dataset.role = "url";
-  row.appendChild(a); row.appendChild(b); linksBox.appendChild(row);
+  var a = document.createElement("input"); a.placeholder = "名称"; a.value = label || ""; a.maxLength = 24; a.dataset.role = "label"; a.setAttribute("aria-label","链接名称");
+  var b = document.createElement("input"); b.placeholder = "https://…"; b.value = url || ""; b.dataset.role = "url"; b.setAttribute("aria-label","链接网址");
+  var del = document.createElement("button"); del.type = "button"; del.className = "rowBtn"; del.textContent = "×"; del.title = "删除这条链接"; del.setAttribute("aria-label","删除这条链接");
+  del.addEventListener("click", function(){
+    if(linksBox.querySelectorAll(".linkrow").length > 1) row.remove();
+    else { a.value = ""; b.value = ""; }
+    syncAddBtn(); update();
+  });
+  row.appendChild(a); row.appendChild(b); row.appendChild(del);
+  return row;
+}
+function renderLinkRows(pairs){
+  linksBox.innerHTML = "";
+  (pairs && pairs.length ? pairs : [["",""]]).slice(0, MAX_LINKS).forEach(function(pair){
+    linksBox.appendChild(makeLinkRow(pair[0], pair[1]));
+  });
+  syncAddBtn();
+}
+renderLinkRows(DEFAULT_LINKS);
+addLinkBtn.addEventListener("click", function(){
+  if(linksBox.querySelectorAll(".linkrow").length >= MAX_LINKS) return;
+  linksBox.appendChild(makeLinkRow("", ""));
+  syncAddBtn(); update();
 });
+linksBox.addEventListener("input", update);
 document.getElementById("avatarBtn").addEventListener("click", function(){
   document.getElementById("avatarFile").click();
 });
@@ -133,9 +184,18 @@ document.getElementById("avatarFile").addEventListener("change", function(e){
     avatarData = c.toDataURL("image/jpeg", 0.85);
     var p = document.getElementById("avatarPreview");
     p.src = avatarData; p.style.display = "block";
+    document.getElementById("avatarRemove").style.display = "block";
     URL.revokeObjectURL(img.src); update();
   };
   img.src = URL.createObjectURL(f);
+});
+document.getElementById("avatarRemove").addEventListener("click", function(){
+  avatarData = "";
+  var p = document.getElementById("avatarPreview");
+  p.removeAttribute("src"); p.style.display = "none";
+  this.style.display = "none";
+  document.getElementById("avatarFile").value = "";
+  update();
 });
 function esc(s){
   return String(s).replace(/[&<>"']/g, function(c){
@@ -166,54 +226,112 @@ function renderPage(d){
   var t = d.theme;
   if(d.tpl === 2) t = {accent:"#8ab4f8", bg1:"#101014", bg2:"#1a1a22", card:"#1e1e28"};
   var dark = d.tpl === 2, minimal = d.tpl === 1;
-  var initial = esc(d.name.charAt(0) || "?");
+  var initial = esc((Array.from(d.name)[0]||"?") || "?");
   var avatarHtml = d.avatar
     ? '<img class="avatar" src="' + d.avatar + '" alt="">'
     : '<div class="avatar initial">' + initial + "</div>";
   var items = d.links.map(function(l){
-    return '      <a class="link" href="' + esc(l[1]) + '"><span>' + esc(l[0]) + '</span><span class="arrow">↗</span></a>';
+    return '      <a class="link" href="' + esc(l[1]) + '" target="_blank" rel="noopener noreferrer"><span>' + esc(l[0]) + '</span><span class="arrow">↗</span></a>';
   }).join("\n");
   return "<!doctype html>\n" +
   '<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n' +
   '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+  (d.intro ? '<meta name="description" content="' + esc(d.intro) + '">\n' : "") +
+  '<meta property="og:title" content="' + esc(d.name) + '">\n' +
+  (d.intro ? '<meta property="og:description" content="' + esc(d.intro) + '">\n' : "") +
+  '<meta property="og:type" content="profile">\n' +
+  '<link rel="icon" href="data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="' + t.accent + '"/><text x="50" y="66" font-size="52" text-anchor="middle" fill="#fff" font-family="sans-serif">' + ((Array.from(d.name)[0]||"?") || "?") + '</text></svg>') + '">\n' +
   "<title>" + esc(d.name) + "</title>\n<style>\n" +
   "*{box-sizing:border-box}\n" +
   "body{margin:0;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:" + (dark ? "#ececf1" : "#1c1c1e") + ";background:linear-gradient(165deg," + t.bg1 + "," + t.bg2 + ");min-height:100vh}\n" +
   "main{max-width:560px;margin:0 auto;padding:64px 22px 48px}\n" +
-  ".card{background:" + (minimal ? "transparent" : t.card) + ";border-radius:24px;padding:" + (minimal ? "8px 4px" : "40px 34px") + ";box-shadow:" + (minimal ? "none" : "0 18px 44px rgba(40,40,50,.08)") + "}\n" +
+  "@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}\n" +
+  "@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n" +
+  ".card{animation:rise .6s cubic-bezier(.16,1,.3,1) both;position:relative;overflow:hidden;background:" + (minimal ? "transparent" : t.card) + ";border-radius:24px;padding:" + (minimal ? "8px 4px" : "40px 34px") + ";box-shadow:" + (minimal ? "none" : "0 18px 44px rgba(40,40,50,.08)") + "}\n" +
   ".avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;display:block;border:4px solid " + (dark ? "#2c2c38" : "#fff") + ";box-shadow:0 8px 24px rgba(0,0,0,.08)}\n" +
   ".initial{display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:600;color:#fff;background:linear-gradient(135deg," + t.accent + "," + t.bg2 + ")}\n" +
   "h1{font-size:34px;margin:20px 0 8px;letter-spacing:-.02em}\n" +
   ".intro{font-size:16px;color:" + (dark ? "#a7abb8" : "#555a61") + ";line-height:1.7;margin:0}\n" +
   ".doing{font-size:15px;line-height:1.85;color:" + (dark ? "#c9ccd6" : "#33373d") + ";border-top:1px solid " + (dark ? "#2c2c38" : "#eee9dd") + ";padding-top:20px;margin:24px 0 4px;white-space:pre-wrap}\n" +
   ".doing b{color:" + t.accent + ";font-size:11px;letter-spacing:.15em;display:flex;align-items:center;gap:6px;margin-bottom:8px}\n" +
-  ".doing b::before{content:'\"';width:6px;height:6px;border-radius:50%;background:" + t.accent + "}\n" +
+  ".doing b::before{content:'';width:6px;height:6px;border-radius:50%;background:" + t.accent + "}\n" +
   ".links{margin-top:24px;display:grid;gap:10px}\n" +
   ".link{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border:1px solid " + (dark ? "#2c2c38" : "#e9e5da") + ";border-radius:14px;color:" + (dark ? "#ececf1" : "#1c1c1e") + ";text-decoration:none;font-size:15px;background:" + (dark ? "#23232f" : "#fff") + ";transition:all .2s cubic-bezier(.16,1,.3,1)}\n" +
   ".link:hover{border-color:" + t.accent + ";color:" + t.accent + ";transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.05)}\n" +
   ".arrow{color:" + t.accent + ";font-size:14px}\n" +
   "footer{text-align:center;color:#9a9ea6;font-size:12px;margin-top:22px}\n" +
+  ".share{display:block;margin:26px auto 0;padding:10px 22px;border:1px solid " + (dark ? "#2c2c38" : "#e9e5da") + ";border-radius:999px;background:" + (dark ? "#23232f" : "#fff") + ";color:" + t.accent + ";font:inherit;font-size:13px;cursor:pointer;transition:all .2s cubic-bezier(.16,1,.3,1)}\n" +
+  ".share:hover{border-color:" + t.accent + ";transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.06)}\n" +
+  ".card::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,-20%)," + t.accent + "14,transparent 65%);opacity:0;transition:opacity .35s}\n" +
+  ".card:hover::before{opacity:1}\n" +
   "</style>\n</head>\n<body>\n<main>\n<div class=\"card\">\n" +
   "  " + avatarHtml + "\n" +
   "  <h1>" + esc(d.name) + "</h1>\n" +
   (d.intro ? '  <p class="intro">' + esc(d.intro) + "</p>\n" : "") +
-  (d.doing ? '  <p class="doing"><b>在做的事</b>' + esc(d.doing) + "</p>\n" : "") +
+  (d.doing ? '  <p class="doing"><b>Now</b>' + esc(d.doing) + "</p>\n" : "") +
   (items ? '  <div class="links">\n' + items + "\n  </div>\n" : "") +
-  "</div>\n<footer>made with kongxing.cv</footer>\n</main>\n</body>\n</html>\n";
+    "</div>\n<button class=\"share\" id=\"share\" type=\"button\">分享这页</button>\n<footer>made with kongxing.cv</footer>\n</main>\n" +
+  "<script>var c=document.querySelector('.card');c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');c.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');});var sb=document.getElementById('share');if(location.protocol!=='http:'&&location.protocol!=='https:'){sb.style.display='none';}else{sb.addEventListener('click',function(){var data={title:document.title,url:location.href};if(navigator.share){navigator.share(data).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(location.href).then(function(){sb.textContent='链接已复制';setTimeout(function(){sb.textContent='分享这页';},1600);}).catch(function(){sb.textContent='复制失败，请复制地址栏链接';});}else{sb.textContent='请复制地址栏链接分享';}});}<\/script>\n</body>\n</html>\n";
 }
 var preview = document.getElementById("preview");
-function update(){ preview.srcdoc = renderPage(collect()); }
+var DRAFT_KEY = "kongxing-draft-v2";
+function saveDraft(){
+  try {
+    var pairs = [];
+    linksBox.querySelectorAll(".linkrow").forEach(function(row){
+      pairs.push([row.querySelector('[data-role="label"]').value, row.querySelector('[data-role="url"]').value]);
+    });
+    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+      name: document.getElementById("name").value,
+      intro: document.getElementById("intro").value,
+      doing: document.getElementById("doing").value,
+      links: pairs, themeIdx: themeIdx, tplIdx: tplIdx, avatar: avatarData
+    }));
+  } catch(e){}
+}
+function restoreDraft(){
+  try {
+    var raw = localStorage.getItem(DRAFT_KEY); if(!raw) return;
+    var d = JSON.parse(raw);
+    if(typeof d.name === "string") document.getElementById("name").value = d.name;
+    if(typeof d.intro === "string") document.getElementById("intro").value = d.intro;
+    if(typeof d.doing === "string") document.getElementById("doing").value = d.doing;
+    if(Array.isArray(d.links)) renderLinkRows(d.links);
+    if(typeof d.themeIdx === "number" && THEMES[d.themeIdx]){
+      themeIdx = d.themeIdx;
+      swBox.querySelectorAll(".swatch").forEach(function(el, i){
+        el.classList.toggle("on", i === themeIdx);
+        el.setAttribute("aria-pressed", i === themeIdx ? "true" : "false");
+      });
+    }
+    if(typeof d.tplIdx === "number" && TEMPLATES[d.tplIdx]){
+      tplIdx = d.tplIdx;
+      tplBox.querySelectorAll(".tpl").forEach(function(el, i){
+        el.classList.toggle("on", i === tplIdx);
+        el.setAttribute("aria-pressed", i === tplIdx ? "true" : "false");
+      });
+    }
+    if(typeof d.avatar === "string" && d.avatar.indexOf("data:image/") === 0){
+      avatarData = d.avatar;
+      var p = document.getElementById("avatarPreview");
+      p.src = avatarData; p.style.display = "block";
+      document.getElementById("avatarRemove").style.display = "block";
+    }
+  } catch(e){}
+}
+function update(){ preview.srcdoc = renderPage(collect()); saveDraft(); }
 // 简介/在做的事里写到的旧名字，随名字一起改（反馈指出改名后简介没同步）
 var nameEl = document.getElementById("name"), lastName = nameEl.value.trim();
-nameEl.addEventListener("input", function(){
+nameEl.addEventListener("change", function(){
   var next = nameEl.value.trim();
-  if(lastName && next && next !== lastName){
+  if(lastName && lastName.length >= 2 && next && next !== lastName){
     ["intro", "doing"].forEach(function(id){
       var el = document.getElementById(id);
       if(el.value.indexOf(lastName) !== -1) el.value = el.value.split(lastName).join(next);
     });
   }
   if(next) lastName = next;
+    update();
 });
 document.querySelectorAll("input, textarea").forEach(function(el){
   el.addEventListener("input", update);
@@ -225,7 +343,41 @@ document.getElementById("download").addEventListener("click", function(){
   a.download = "index.html";
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  document.getElementById("deployHint").style.display = "block";
 });
+function copyText(text, btn){
+  function done(){
+    if(!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.textContent = "已复制";
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(function(){ btn.textContent = btn.dataset.label; }, 1600);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){}
+    ta.remove();
+  }
+}
+document.getElementById("copyHtml").addEventListener("click", function(){
+  copyText(renderPage(collect()), this);
+});
+document.getElementById("copyShare").addEventListener("click", function(){
+  var d = collect();
+  var text = "这是我的个人主页：" + d.name + (d.intro ? " — " + d.intro : "") + "\n用 kongxing.cv 生成，填几项就能做一页自己的主页。";
+  copyText(text, this);
+});
+document.getElementById("reset").addEventListener("click", function(){
+  try { localStorage.removeItem(DRAFT_KEY); } catch(e){}
+  location.reload();
+});
+restoreDraft();
+syncDarkHint();
+lastName = nameEl.value.trim();
 update();
 </script>
 </body>
