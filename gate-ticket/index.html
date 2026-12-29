@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate Ticket Demo — cross-site check before you send</title>
+<meta name="description" content="Fictional support ticket on kongxing.cv. Local check, redacted preview, then ShareShield Gate on another origin judges counts only.">
+<style>
+:root{--bg:#ffffff;--text:#161a22;--muted:#4b5568;--border:#e3e6ec;--accent:#2456d6;--accent2:#7c5cd6;--panel:#fbfcfe;--r:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:34px;line-height:1.15;margin:8px 0}h2{font-size:20px;margin:0 0 8px}
+.badge{display:inline-block;padding:4px 12px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:13px}
+.lead{color:var(--muted);font-size:17px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin:20px 0;box-shadow:0 8px 24px rgba(36,86,214,.06)}
+label{font-weight:600;display:block;margin-bottom:8px}
+textarea{width:100%;min-height:130px;padding:12px;border:1px solid var(--border);border-radius:12px;font:inherit;background:#fff;color:var(--text)}
+button{min-height:48px;padding:10px 20px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+button.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;border:0}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}
+pre{white-space:pre-wrap;background:#fff;border:1px dashed var(--border);border-radius:12px;padding:14px;margin:10px 0}
+.score{font-size:40px;font-weight:800}.muted{color:var(--muted)}small{color:var(--muted)}
+#agent-app{background:#fff;--ns-bg:#fff;--ns-fg:#161a22;--ns-muted:#5f6878;--ns-border:#e3e6ec;--ns-primary:#2456d6;--ns-panelbg:#fbfcfe;--ns-msgbg:#f1f4f9;border:1px solid var(--border);border-radius:var(--r);padding:16px}
+footer{color:var(--muted);font-size:14px;margin-top:40px;border-top:2px dashed rgba(124,92,214,.35);padding-top:18px}
+footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">Cross-site demo · kongxing.cv → ShareShield Gate</span>
+<h1>Check the ticket before it leaves.</h1>
+<p class="lead">This fictional support ticket is checked on this page. Only counts — never the text — can go to <a href="https://wohahahaha-max.github.io/shareshield-gate/">ShareShield Gate</a> on another origin, and only if you agree.</p>
+
+<section class="card" aria-labelledby="ticket-h">
+<h2 id="ticket-h">1 · Fictional ticket</h2>
+<label for="ticket">Ticket text (demo data — do not paste real secrets)</label>
+<textarea id="ticket">Hi, my parcel never arrived. Call me on 138-0000-0000 about order DEMO-2026-0001. Thanks!</textarea>
+<div class="row">
+<button class="primary" id="check" type="button">Check locally</button>
+<small>Nothing uploads. Detection runs in this page.</small>
+</div>
+<div id="result" hidden>
+<p><span class="score" id="score">–</span> <b id="grade"></b> <span class="muted">for an external vendor</span></p>
+<p id="found" class="muted"></p>
+<label>Redacted preview — this is all a vendor should see</label>
+<pre id="preview"></pre>
+</div>
+</section>
+
+<section class="card" aria-labelledby="ask-h">
+<h2 id="ask-h">2 · Ask Gate (another origin)</h2>
+<p class="muted">Demo mode: answers are mock until you add your own AI key. Either way, only counts like “phone: 1” can be shared.</p>
+<label style="font-weight:400"><input type="checkbox" id="consent"> I agree to contact ShareShield Gate at wohahahaha-max.github.io with counts only.</label>
+<div class="row">
+<button class="primary" id="ask" type="button" disabled>Load ticket agent</button>
+<button id="copy" type="button" disabled>Copy counts-only prompt</button>
+</div>
+<p id="assistant-status" class="muted" aria-live="polite"></p>
+<div id="agent-app">
+<div data-ns-slot="header"></div>
+<div data-ns-slot="agents"></div>
+<details><summary>Add your own AI key (optional)</summary><div data-ns-slot="settings"></div></details>
+<div data-ns-slot="chat"></div>
+</div>
+</section>
+
+<section class="card">
+<h2>3 · Submit</h2>
+<p class="muted">Demo only — nothing is really sent. In a real product, submit stays blocked until you confirm the redacted preview.</p>
+<button type="button" id="submit" disabled>Submit redacted ticket (demo)</button>
+<p id="submitted" class="muted" aria-live="polite"></p>
+</section>
+
+<footer>
+<b>Gate Ticket Demo</b> · peer: <a href="https://wohahahaha-max.github.io/shareshield-gate/">ShareShield Gate</a> ·
+<a href="agent-manifest.json">Agent manifest</a> · <a href="ticket_gate_demo.network.json">Network</a>
+<p>Detection recall on ShareShield's synthetic test set: 94.4% (85/90), 85% including addresses. Always eyeball the preview — no detector catches everything.</p>
+</footer>
+</main>
+<script type="module" src="site.js"></script>
+<script>
+const PATTERNS = [
+  ["secret_key", /\b(?:sk-[A-Za-z0-9_-]{8,}|api[_-]?key\s*[:=]\s*\S+)/gi, "[SECRET]"],
+  ["email", /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, "[EMAIL]"],
+  ["phone", /\b1[3-9]\d(?:[- ]?\d){8}\b/g, "[PHONE]"],
+  ["card_number", /\b(?:\d[ -]?){15}\d\b/g, "[CARD]"],
+  ["id_number", /\b\d{17}[\dXx]\b/g, "[ID]"],
+  ["order_number", /\border\s+[A-Z0-9][A-Z0-9-]{5,}\b|\bDEMO-\d{4}-\d{4}\b/gi, "[ORDER]"],
+];
+const WEIGHTS = {secret_key:40, card_number:30, id_number:25, phone:15, email:15, order_number:5};
+const COMBOS = [[["id_number","card_number"],20],[["secret_key","email"],15],[["id_number","phone"],15],[["card_number","phone"],15],[["phone","order_number"],15],[["email","order_number"],10],[["phone","email"],10]];
+let promptText = "";
+
+function scan(text) {
+  const found = {};
+  let preview = text;
+  for (const [type, re, placeholder] of PATTERNS) {
+    const hits = text.match(re);
+    if (hits) found[type] = hits.length;
+    preview = preview.replace(re, (m) => type === "order_number" && /^order\s/i.test(m) ? "order " + placeholder : placeholder);
+  }
+  let base = 0;
+  for (const [type, n] of Object.entries(found)) base += (WEIGHTS[type] || 5) * n;
+  let combo = 0;
+  for (const [types, pts] of COMBOS) if (types.every(t => found[t])) combo += pts;
+  if (Object.keys(found).length >= 3) combo += 10;
+  const score = Math.min(100, Math.round((base + combo) * 0.8)); // vendor scenario
+  const grade = score >= 80 ? "Critical" : score >= 50 ? "High" : score >= 20 ? "Caution" : "Low";
+  return {found, preview, score, grade};
+}
+
+document.querySelector("#check").addEventListener("click", () => {
+  const text = document.querySelector("#ticket").value;
+  const r = scan(text);
+  window.__ticketSummary = {found: r.found, scenario: "vendor", risk_score: r.score, risk_grade: r.grade};
+  document.querySelector("#result").hidden = false;
+  document.querySelector("#score").textContent = r.score + "/100";
+  document.querySelector("#grade").textContent = r.grade + " risk";
+  const parts = Object.entries(r.found).map(([t, n]) => t + ": " + n);
+  document.querySelector("#found").textContent = parts.length
+    ? "Found locally — " + parts.join(" · ") + ". Values stay on this page."
+    : "Nothing detected. That is not a guarantee — eyeball it before sending.";
+  document.querySelector("#preview").textContent = r.preview;
+  promptText = "Check my ticket summary before I send it to an external vendor. Counts only: " +
+    (parts.join(", ") || "nothing detected") +
+    ", risk " + r.score + "/100 " + r.grade + ", scenario vendor. What must stay redacted?";
+  document.querySelector("#copy").disabled = false;
+  document.querySelector("#submit").disabled = false;
+});
+
+document.querySelector("#consent").addEventListener("change", (e) => {
+  document.querySelector("#ask").disabled = !e.target.checked;
+});
+document.querySelector("#ask").addEventListener("click", async () => {
+  document.querySelector("#ask").disabled = true;
+  await window.__bootTicketAgent();
+});
+document.querySelector("#copy").addEventListener("click", async () => {
+  await navigator.clipboard.writeText(promptText);
+  document.querySelector("#assistant-status").textContent =
+    "Prompt copied. Paste it into the ticket agent chat — Gate is contacted only after you allow it there.";
+});
+document.querySelector("#submit").addEventListener("click", () => {
+  document.querySelector("#submitted").textContent =
+    "Demo: redacted ticket would be submitted now. Nothing was sent.";
+});
+</script>
+</body>
+</html>
